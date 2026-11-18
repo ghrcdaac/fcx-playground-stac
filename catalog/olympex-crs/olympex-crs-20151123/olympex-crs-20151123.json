@@ -187,6 +187,24 @@
       "roles": [
         "visual"
       ]
+    },
+    "flight_track": {
+      "href": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151123.czml",
+      "type": "application/json",
+      "title": "ER-2 flight track (CZML)",
+      "description": "Time-tagged aircraft position, roll, pitch and heading.",
+      "fcx:format": "czml",
+      "roles": [
+        "visual"
+      ]
+    },
+    "aircraft_model": {
+      "href": "https://s3.amazonaws.com/fcx-czml/img/er2.gltf",
+      "type": "model/gltf+json",
+      "title": "ER-2 aircraft model (glTF)",
+      "roles": [
+        "visual"
+      ]
     }
   },
   "collection": "olympex-crs"

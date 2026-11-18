@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
@@ -26,9 +26,16 @@ class CollectionConfig:
     dates: tuple[date, ...]
     # Physically plausible values of color_property; anything outside is a fill value.
     valid_range: tuple[float, float] | None = None
+    # Aircraft navigation as CZML (time-tagged position, roll, pitch, heading), by date.
+    flight_tracks: dict[str, str] = field(default_factory=dict)
+    # A glTF model of the aircraft, so viewers can fly it along the track.
+    aircraft_model: str | None = None
 
     def tileset_href(self, day: date) -> str:
         return self.tileset_url.format(date=day)
+
+    def flight_track_href(self, day: date) -> str | None:
+        return self.flight_tracks.get(day.isoformat())
 
 
 @dataclass(frozen=True)

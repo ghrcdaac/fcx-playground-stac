@@ -1,26 +1,39 @@
 // Everything that talks to CesiumJS lives here, so React components stay simple.
 
 import {
-  Cesium3DTileStyle,
+  CallbackProperty,
+  Cartesian3,
   Cesium3DTileset,
   ClockRange,
   Color,
+  ColorMaterialProperty,
+  ConstantProperty,
+  CustomShader,
+  CzmlDataSource,
   GeoJsonDataSource,
+  HeadingPitchRoll,
   ImageryLayer,
   Ion,
   JulianDate,
+  LightingModel,
   Math as CesiumMath,
   OpenStreetMapImageryProvider,
   Rectangle,
   ScreenSpaceEventHandler,
   ScreenSpaceEventType,
   Terrain,
+  Transforms,
+  UniformType,
   Viewer,
   defined,
+  type Entity,
 } from "cesium";
 
-import { colorExpression, type ColorRange, type TimeSpan } from "../stac/pointcloud";
+import type { ColorRange, TimeSpan } from "../stac/pointcloud";
+import { PointCloudResource } from "./pnts";
 import type { Item } from "../stac/types";
+
+const BLUE = Color.fromCssColorString("#0b3d91");
 
 export function createViewer(container: HTMLElement, ionToken?: string): Viewer {
   // A Cesium ion token is optional: it only unlocks ion-hosted terrain and imagery.
@@ -30,13 +43,18 @@ export function createViewer(container: HTMLElement, ionToken?: string): Viewer 
       ? ImageryLayer.fromWorldImagery({})
       : new ImageryLayer(new OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" })),
     terrain: ionToken ? Terrain.fromWorldTerrain() : undefined,
+    animation: false, // the app draws its own playback bar
+    timeline: false,
     baseLayerPicker: false,
     geocoder: false, // the default geocoder needs a Cesium ion token
+    homeButton: false,
     sceneModePicker: false,
     navigationHelpButton: false,
     fullscreenButton: false,
     infoBox: false,
     selectionIndicator: false,
+    // Draw a frame only when something changes (camera, data, clock): far less GPU work.
+    requestRenderMode: true,
   });
   viewer.scene.globe.depthTestAgainstTerrain = false; // keep low points visible above terrain
   return viewer;
@@ -60,22 +78,18 @@ export class FootprintLayer {
     }, ScreenSpaceEventType.LEFT_CLICK);
   }
 
-  async show(items: Item[], selectedId?: string): Promise<void> {
+  async show(items: Item[]): Promise<void> {
     const features = items
       .filter((item) => item.geometry)
-      .map((item) => ({
-        type: "Feature" as const,
-        geometry: item.geometry,
-        properties: { stacId: item.id, title: item.properties.title ?? item.id },
-      }));
+      .map((item) => ({ type: "Feature" as const, geometry: item.geometry, properties: { stacId: item.id } }));
     await this.source.load({ type: "FeatureCollection", features }, { clampToGround: false });
     for (const entity of this.source.entities.values) {
-      const selected = entity.properties?.stacId?.getValue() === selectedId;
       if (entity.polygon) {
-        entity.polygon.material = (selected ? Color.YELLOW : Color.CYAN).withAlpha(selected ? 0.12 : 0.08) as never;
-        entity.polygon.outlineColor = (selected ? Color.YELLOW : Color.CYAN) as never;
+        entity.polygon.material = new ColorMaterialProperty(BLUE.withAlpha(0.12));
+        entity.polygon.outlineColor = new ConstantProperty(BLUE);
       }
     }
+    this.viewer.scene.requestRender();
   }
 
   flyTo(items: Item[]): void {
@@ -94,76 +108,93 @@ export class FootprintLayer {
   }
 }
 
-export interface StyleOptions {
-  color?: ColorRange; // color by a property (omit to keep colors baked into the points)
+export interface Appearance {
+  color?: ColorRange; // color by a property (omit to keep colors stored in the points)
   threshold?: number; // hide points whose color property is below this value
-  timeProperty?: string;
-  showUntilSeconds?: number; // hide points recorded after this many seconds past the epoch
   pointSize: number;
 }
 
-export function buildStyle(options: StyleOptions): Cesium3DTileStyle {
-  const conditions: string[] = [];
-  if (options.color && options.threshold !== undefined) {
-    conditions.push(`\${${options.color.property}} >= ${options.threshold}`);
-  }
-  if (options.timeProperty && options.showUntilSeconds !== undefined) {
-    conditions.push(`\${${options.timeProperty}} <= ${options.showUntilSeconds.toFixed(0)}`);
-  }
-  return new Cesium3DTileStyle({
-    ...(options.color ? { color: colorExpression(options.color) } : {}),
-    ...(conditions.length ? { show: conditions.join(" && ") } : {}),
-    pointSize: options.pointSize,
+/**
+ * A GPU shader for the point cloud. Colors, the "hide below" cut-off and the time reveal
+ * are uniforms, so moving a slider or playing the flight never recompiles the shader.
+ * Per-point properties from the tile's batch table arrive as `metadata.<name>`.
+ */
+export function pointCloudShader(colorProperty?: string, timeProperty?: string): CustomShader {
+  const reveal = timeProperty ? `if (fsInput.metadata.${timeProperty} > u_time) discard;` : "";
+  return new CustomShader({
+    lightingModel: LightingModel.UNLIT,
+    uniforms: {
+      u_time: { type: UniformType.FLOAT, value: 3.0e38 },
+      u_min: { type: UniformType.FLOAT, value: 0 },
+      u_max: { type: UniformType.FLOAT, value: 1 },
+      u_threshold: { type: UniformType.FLOAT, value: -3.0e38 },
+      u_pointSize: { type: UniformType.FLOAT, value: 3 },
+    },
+    vertexShaderText: /* glsl */ `
+      void vertexMain(VertexInput vsInput, inout czm_modelVertexOutput vsOutput) {
+        vsOutput.pointSize = u_pointSize;
+      }`,
+    // Points recorded after the current clock time are discarded, so they appear as the
+    // aircraft flies past.
+    fragmentShaderText: /* glsl */ `
+      void fragmentMain(FragmentInput fsInput, inout czm_modelMaterial material) {
+        ${reveal}
+        ${
+          colorProperty
+            ? `float v = fsInput.metadata.${colorProperty};
+        if (v < u_threshold) discard;
+        float t = clamp((v - u_min) / max(u_max - u_min, 1e-6), 0.0, 1.0);
+        material.diffuse = czm_HSLToRGB(vec3((1.0 - t) * 0.66, 1.0, 0.5));`
+            : ""
+        }
+      }`,
   });
 }
 
-/** Holds the one point cloud on screen and keeps its style in sync with the clock. */
+/** Holds the one point cloud on screen and reveals it in step with the clock. */
 export class PointCloudLayer {
   private tileset?: Cesium3DTileset;
-  private span?: TimeSpan;
-  private style: Omit<StyleOptions, "showUntilSeconds"> = { pointSize: 3 };
-  private playback = false;
-  private lastStyledSeconds?: number;
+  private shader?: CustomShader;
+  private epoch?: JulianDate;
   private removeTick: () => void;
 
   constructor(private viewer: Viewer) {
-    this.removeTick = viewer.clock.onTick.addEventListener(() => this.onTick());
+    this.removeTick = viewer.clock.onTick.addEventListener(() => this.syncTime());
   }
 
-  async load(url: string, span: TimeSpan | undefined, signal: AbortSignal): Promise<Cesium3DTileset> {
+  async load(url: string, span: TimeSpan | undefined, colorProperty: string | undefined, signal: AbortSignal) {
     this.clear();
-    this.playback = false;
-    const tileset = await Cesium3DTileset.fromUrl(url, { maximumScreenSpaceError: 8 });
+    const tileset = await Cesium3DTileset.fromUrl(new PointCloudResource({ url }));
     if (signal.aborted || this.viewer.isDestroyed()) {
       tileset.destroy();
       throw new DOMException("Load cancelled", "AbortError");
     }
+    this.shader = pointCloudShader(colorProperty, span?.epoch ? span.property : undefined);
+    tileset.customShader = this.shader;
     this.tileset = this.viewer.scene.primitives.add(tileset);
-    this.span = span;
-    if (span) this.setClock(span);
-    this.applyStyle();
+    this.epoch = span?.epoch ? JulianDate.fromDate(span.epoch) : undefined;
+    if (span) setFlightClock(this.viewer, span);
+    this.syncTime();
     await this.viewer.flyTo(tileset, { duration: 2 });
-    return tileset;
   }
 
-  setStyle(style: Omit<StyleOptions, "showUntilSeconds">): void {
-    this.style = style;
-    this.applyStyle();
-  }
-
-  /** Playback: reveal points as the clock passes the moment each one was recorded. */
-  setPlayback(enabled: boolean): void {
-    this.playback = enabled;
-    if (enabled && this.span) this.viewer.clock.currentTime = JulianDate.fromDate(this.span.start);
-    this.viewer.clock.shouldAnimate = enabled;
-    this.applyStyle();
+  setAppearance(a: Appearance): void {
+    if (!this.shader) return;
+    this.shader.setUniform("u_pointSize", a.pointSize);
+    if (a.color) {
+      this.shader.setUniform("u_min", a.color.min);
+      this.shader.setUniform("u_max", a.color.max);
+    }
+    this.shader.setUniform("u_threshold", a.threshold ?? -3.0e38);
+    this.viewer.scene.requestRender();
   }
 
   clear(): void {
     if (this.tileset) this.viewer.scene.primitives.remove(this.tileset); // also destroys it
     this.tileset = undefined;
-    this.span = undefined;
-    this.lastStyledSeconds = undefined;
+    this.shader = undefined;
+    this.epoch = undefined;
+    this.viewer.scene.requestRender();
   }
 
   destroy(): void {
@@ -171,40 +202,114 @@ export class PointCloudLayer {
     this.clear();
   }
 
-  private setClock(span: TimeSpan): void {
-    const clock = this.viewer.clock;
-    clock.startTime = JulianDate.fromDate(span.start);
-    clock.stopTime = JulianDate.fromDate(span.end);
-    clock.currentTime = clock.startTime.clone();
-    clock.clockRange = ClockRange.LOOP_STOP;
-    clock.multiplier = 120; // two minutes of flight per second
-    clock.shouldAnimate = false;
-    this.viewer.timeline?.zoomTo(clock.startTime, clock.stopTime);
+  private syncTime(): void {
+    if (!this.shader || !this.epoch) return;
+    this.shader.setUniform("u_time", JulianDate.secondsDifference(this.viewer.clock.currentTime, this.epoch));
   }
+}
 
-  private secondsSinceEpoch(): number | undefined {
-    if (!this.span?.epoch) return undefined;
-    return JulianDate.secondsDifference(this.viewer.clock.currentTime, JulianDate.fromDate(this.span.epoch));
-  }
+/** Fit the clock to a flight. It starts at the end, so the whole flight shows at first. */
+function setFlightClock(viewer: Viewer, span: TimeSpan): void {
+  const clock = viewer.clock;
+  clock.startTime = JulianDate.fromDate(span.start);
+  clock.stopTime = JulianDate.fromDate(span.end);
+  clock.currentTime = clock.stopTime.clone();
+  clock.clockRange = ClockRange.CLAMPED;
+  clock.multiplier = 120;
+  clock.shouldAnimate = false;
+}
 
-  private onTick(): void {
-    if (!this.playback || !this.tileset) return;
-    const seconds = this.secondsSinceEpoch();
-    // Re-styling recompiles the point shader, so only do it every 30 s of flight time.
-    if (seconds !== undefined && Math.abs(seconds - (this.lastStyledSeconds ?? -Infinity)) >= 30) {
-      this.applyStyle();
+/** Playback controls. Playing from the end starts the flight over. */
+export const flightClock = {
+  togglePlay(viewer: Viewer): void {
+    const c = viewer.clock;
+    if (!c.shouldAnimate && JulianDate.secondsDifference(c.stopTime, c.currentTime) < 1) {
+      c.currentTime = c.startTime.clone();
     }
+    c.shouldAnimate = !c.shouldAnimate;
+  },
+  seek(viewer: Viewer, when: Date): void {
+    viewer.clock.currentTime = JulianDate.fromDate(when);
+    viewer.scene.requestRender();
+  },
+  setSpeed(viewer: Viewer, multiplier: number): void {
+    viewer.clock.multiplier = multiplier;
+  },
+};
+
+/** The aircraft: a glTF model flown along the CZML track, banking with the recorded attitude. */
+export class AircraftLayer {
+  private source?: CzmlDataSource;
+  private entity?: Entity;
+
+  constructor(private viewer: Viewer) {}
+
+  get loaded(): boolean {
+    return !!this.entity;
   }
 
-  private applyStyle(): void {
-    if (!this.tileset) return;
-    const seconds = this.playback ? this.secondsSinceEpoch() : undefined;
-    this.lastStyledSeconds = seconds;
-    this.tileset.style = buildStyle({
-      ...this.style,
-      timeProperty: this.span?.property,
-      showUntilSeconds: seconds,
-    });
+  async load(trackUrl: string, modelUrl: string | undefined, signal: AbortSignal): Promise<void> {
+    this.clear();
+    const clock = this.viewer.clock;
+    const saved = {
+      start: clock.startTime,
+      stop: clock.stopTime,
+      current: clock.currentTime,
+      multiplier: clock.multiplier,
+      range: clock.clockRange,
+    };
+    const source = await CzmlDataSource.load(trackUrl);
+    if (signal.aborted || this.viewer.isDestroyed()) throw new DOMException("Load cancelled", "AbortError");
+
+    const entity = source.entities.getById("Flight Track") ?? source.entities.values.find((e) => e.model);
+    if (!entity) return;
+    if (entity.model) {
+      if (modelUrl) entity.model.uri = new ConstantProperty(modelUrl);
+      entity.model.scale = new ConstantProperty(40);
+      entity.model.minimumPixelSize = new ConstantProperty(56);
+      entity.model.maximumScale = new ConstantProperty(4000);
+      // The track carries the recorded attitude; turn it into the model's orientation.
+      entity.orientation = new CallbackProperty((time, result) => {
+        const position = entity.position?.getValue(time);
+        const p = entity.properties;
+        if (!position || !p || !time) return undefined;
+        const hpr = new HeadingPitchRoll(p.heading?.getValue(time), p.pitch?.getValue(time), p.roll?.getValue(time));
+        return Transforms.headingPitchRollQuaternion(position, hpr, undefined, undefined, result);
+      }, false) as never;
+    }
+    // When followed, look from behind and above, so the radar curtain shows under the track.
+    entity.viewFrom = new ConstantProperty(new Cartesian3(-25000, -25000, 15000));
+    if (entity.path) {
+      // Draw only the part of the track already flown.
+      entity.path.leadTime = new ConstantProperty(0);
+      entity.path.trailTime = new ConstantProperty(24 * 3600);
+      entity.path.width = new ConstantProperty(2);
+      entity.path.material = new ColorMaterialProperty(Color.WHITE);
+    }
+
+    await this.viewer.dataSources.add(source);
+    // A CZML file may carry its own clock; keep the flight clock the point cloud set.
+    this.viewer.clockTrackedDataSource = undefined as never;
+    clock.startTime = saved.start;
+    clock.stopTime = saved.stop;
+    clock.currentTime = saved.current;
+    clock.multiplier = saved.multiplier;
+    clock.clockRange = saved.range;
+    this.source = source;
+    this.entity = entity;
+    this.viewer.scene.requestRender();
+  }
+
+  follow(on: boolean): void {
+    this.viewer.trackedEntity = on ? this.entity : undefined;
+  }
+
+  clear(): void {
+    if (this.viewer.isDestroyed()) return;
+    this.follow(false);
+    if (this.source) this.viewer.dataSources.remove(this.source, true);
+    this.source = undefined;
+    this.entity = undefined;
   }
 }
 

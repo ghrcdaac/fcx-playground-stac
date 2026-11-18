@@ -16,7 +16,7 @@ This repository is a small, self-contained companion to the Field Campaign Explo
 ```
 python/      fcxstac: builds a STAC catalog from 3D Tiles point clouds (with tests)
 catalog/     The generated static STAC catalog (4 collections, 22 items)
-web/         Browser viewer: browse the catalog, search a STAC API, view the points in 3D (CesiumJS)
+web/         FCX Playground viewer: browse the catalog, search a STAC API, replay flights in 3D (CesiumJS)
 notebooks/   Jupyter notebooks that walk through STAC and the catalog builder step by step
 ```
 
@@ -42,6 +42,8 @@ STAC API: CMR-STAC  ◄──── derived_from ──── Item: one flight
                                              ├ 3D bbox, start/end time, footprint
         convert (FCX pipeline)               └ asset "tileset" ──► 3D Tiles on S3 ──► CesiumJS viewer
 ```
+
+Each item has up to three visual assets: the point cloud (`tileset`, 3D Tiles), the aircraft track (`flight_track`, CZML with time-tagged position and attitude), and an aircraft model (`aircraft_model`, glTF). Press play in the viewer and the ER-2 flies its track while the radar or lidar points appear as they were measured.
 
 Each item records where the visualization came from (`derived_from` links to the archived source files), what it contains (point count, sensor type, attribute schema), and what range its values cover (`pc:statistics`). The viewer uses those statistics to choose a color scale without reading a single point.
 
@@ -91,3 +93,5 @@ jupyter lab notebooks/
 - STAC has no registered media type for 3D Tiles yet. Assets here use `application/json` with role `visual`, plus `fcx:format: "3d-tiles"`. A shared convention would help every 3D viewer.
 - A handful of fields (`fcx:color_property`, `fcx:epoch`, …) aren't covered by any existing STAC extension. They're namespaced so they're easy to spot and replace.
 - The original FCX tiler stored heights multiplied by π/180. `fcxstac` corrects for this (`heights_in_radians` in `datasets.json`).
+- The original FCX tiler also gives every point its own `BATCH_ID` (0, 1, 2, …). That makes CesiumJS style each point on the CPU and hides the point properties from GPU shaders. The viewer drops these redundant IDs as tiles download (`web/src/viewer/pnts.ts`), which is what makes coloring and flight replay smooth. Fixing it in the tiler would remove the need.
+- The viewer draws a frame only when something changes (Cesium's request render mode), and colors and replay run in a GPU shader, so moving sliders or playing a flight does not recompile anything.

@@ -85,6 +85,8 @@ def config() -> CollectionConfig:
         source_collection="src_1",
         tileset_url="{date:%Y%m%d}/tileset.json",
         dates=(date(2017, 5, 17),),
+        flight_tracks={"2017-05-17": "https://example.com/track.czml"},
+        aircraft_model="https://example.com/er2.gltf",
     )
 
 
@@ -102,6 +104,8 @@ def test_build_item_is_valid_stac(tileset_dir):
     assert stat["name"] == "value" and stat["count"] == 110
     assert len(item.bbox) == 6 and item.bbox[5] == pytest.approx(18000.0)
     assert item.assets["tileset"].roles == ["visual"]
+    assert item.assets["flight_track"].extra_fields["fcx:format"] == "czml"
+    assert item.assets["aircraft_model"].media_type == "model/gltf+json"
     assert [lk.title for lk in item.links if lk.rel == "derived_from"] == ["granule.nc"]
     item.validate()
 

@@ -16,13 +16,36 @@
       "pc_type": "radar",
       "color_property": "value",
       "color_unit": "dBZ",
-      "valid_range": [-70, 80],
+      "valid_range": [
+        -70,
+        80
+      ],
       "time_property": "time",
       "heights_in_radians": true,
       "source_collection": "gpmcrsolyx_1",
       "tileset_url": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/crs/{date:%Y%m%d}/tileset.json",
-      "dates": ["2015-11-10", "2015-11-18", "2015-11-23", "2015-11-24", "2015-12-01",
-                "2015-12-03", "2015-12-04", "2015-12-05", "2015-12-08", "2015-12-10"]
+      "dates": [
+        "2015-11-10",
+        "2015-11-18",
+        "2015-11-23",
+        "2015-11-24",
+        "2015-12-01",
+        "2015-12-03",
+        "2015-12-04",
+        "2015-12-05",
+        "2015-12-08",
+        "2015-12-10"
+      ],
+      "aircraft_model": "https://s3.amazonaws.com/fcx-czml/img/er2.gltf",
+      "flight_tracks": {
+        "2015-11-10": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151110.czml",
+        "2015-11-23": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151123.czml",
+        "2015-11-24": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151124.czml",
+        "2015-12-03": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151203.czml",
+        "2015-12-04": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151204.czml",
+        "2015-12-05": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151205.czml",
+        "2015-12-10": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151210.czml"
+      }
     },
     {
       "id": "olympex-cpl",
@@ -38,8 +61,28 @@
       "heights_in_radians": true,
       "source_collection": "gpmcplolyx_1",
       "tileset_url": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/cpl/{date:%Y%m%d}/tileset.json",
-      "dates": ["2015-11-10", "2015-11-18", "2015-11-23", "2015-11-24", "2015-12-01",
-                "2015-12-03", "2015-12-04", "2015-12-05", "2015-12-08", "2015-12-10"]
+      "dates": [
+        "2015-11-10",
+        "2015-11-18",
+        "2015-11-23",
+        "2015-11-24",
+        "2015-12-01",
+        "2015-12-03",
+        "2015-12-04",
+        "2015-12-05",
+        "2015-12-08",
+        "2015-12-10"
+      ],
+      "aircraft_model": "https://s3.amazonaws.com/fcx-czml/img/er2.gltf",
+      "flight_tracks": {
+        "2015-11-10": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151110.czml",
+        "2015-11-23": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151123.czml",
+        "2015-11-24": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151124.czml",
+        "2015-12-03": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151203.czml",
+        "2015-12-04": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151204.czml",
+        "2015-12-05": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151205.czml",
+        "2015-12-10": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/nav_er2/olympex_naver2_IWG1_20151210.czml"
+      }
     },
     {
       "id": "goesrplt-crs",
@@ -51,12 +94,21 @@
       "pc_type": "radar",
       "color_property": "value",
       "color_unit": "dBZ",
-      "valid_range": [-70, 80],
+      "valid_range": [
+        -70,
+        80
+      ],
       "time_property": "time",
       "heights_in_radians": true,
       "source_collection": "goesrpltcrs_1",
       "tileset_url": "https://ghrc-fcx-viz-output.s3.us-west-2.amazonaws.com/fieldcampaign/goesrplt/{date:%Y-%m-%d}/crs/tileset.json",
-      "dates": ["2017-05-17"]
+      "dates": [
+        "2017-05-17"
+      ],
+      "aircraft_model": "https://s3.amazonaws.com/fcx-czml/img/er2.gltf",
+      "flight_tracks": {
+        "2017-05-17": "https://fcx-czml.s3.amazonaws.com/flight_track/goesrplt_naver2_IWG1_20170517-1010"
+      }
     },
     {
       "id": "goesrplt-cpl",
@@ -72,7 +124,13 @@
       "heights_in_radians": true,
       "source_collection": "goesrpltcpl_1",
       "tileset_url": "https://ghrc-fcx-viz-output.s3.us-west-2.amazonaws.com/fieldcampaign/goesrplt/{date:%Y-%m-%d}/cpl/cpl_atb/tileset.json",
-      "dates": ["2017-05-17"]
+      "dates": [
+        "2017-05-17"
+      ],
+      "aircraft_model": "https://s3.amazonaws.com/fcx-czml/img/er2.gltf",
+      "flight_tracks": {
+        "2017-05-17": "https://fcx-czml.s3.amazonaws.com/flight_track/goesrplt_naver2_IWG1_20170517-1010"
+      }
     }
   ]
 }

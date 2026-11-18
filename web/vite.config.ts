@@ -39,7 +39,8 @@ export default defineConfig({
   plugins: [
     react(),
     serveCatalog(),
-    viteStaticCopy({
+    // Build only: in development these files are served directly (see above).
+    ...viteStaticCopy({
       targets: [
         // Glob the files, then strip "node_modules/cesium/Build/Cesium" (4 folders).
         {
@@ -49,7 +50,7 @@ export default defineConfig({
         },
         { src: "../catalog/**/*.json", dest: "catalog", rename: { stripBase: 1 } },
       ],
-    }),
+    }).filter((plugin) => plugin.apply !== "serve"),
   ],
   build: { chunkSizeWarningLimit: 6000 }, // CesiumJS is one large module by design
 });

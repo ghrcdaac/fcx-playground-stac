@@ -23,6 +23,15 @@ export function findTilesetAsset(item: Item): [key: string, asset: Asset] | unde
   );
 }
 
+/** The aircraft track (CZML) and, if published, a 3D model of the aircraft (glTF). */
+export function findFlightAssets(item: Item): { track?: Asset; model?: Asset } {
+  const assets = Object.values(item.assets);
+  return {
+    track: assets.find((a) => a["fcx:format"] === "czml" || /\.czml($|\?)/.test(a.href)),
+    model: assets.find((a) => a.type === "model/gltf+json" || a.type === "model/gltf-binary"),
+  };
+}
+
 export interface ColorRange {
   property: string;
   unit?: string;

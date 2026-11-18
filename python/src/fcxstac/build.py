@@ -23,6 +23,8 @@ log = logging.getLogger(__name__)
 
 FCX = "fcx"  # namespace for the few fields no STAC extension covers yet
 TILESET_ASSET = "tileset"
+TRACK_ASSET = "flight_track"
+MODEL_ASSET = "aircraft_model"
 
 
 @dataclass(frozen=True)
@@ -135,6 +137,28 @@ def build_item(
             extra_fields={f"{FCX}:format": "3d-tiles", f"{FCX}:tile_count": s.tile_count},
         ),
     )
+    if track := cfg.flight_track_href(day):
+        item.add_asset(
+            TRACK_ASSET,
+            pystac.Asset(
+                href=track,
+                media_type=pystac.MediaType.JSON,
+                roles=["visual"],
+                title=f"{cfg.platform} flight track (CZML)",
+                description="Time-tagged aircraft position, roll, pitch and heading.",
+                extra_fields={f"{FCX}:format": "czml"},
+            ),
+        )
+        if cfg.aircraft_model:
+            item.add_asset(
+                MODEL_ASSET,
+                pystac.Asset(
+                    href=cfg.aircraft_model,
+                    media_type="model/gltf+json",
+                    roles=["visual"],
+                    title=f"{cfg.platform} aircraft model (glTF)",
+                ),
+            )
     for granule in sources:
         item.add_link(
             pystac.Link("derived_from", granule.href, pystac.MediaType.GEOJSON, title=granule.id)
@@ -196,6 +220,9 @@ def build_items(
 def build_catalog(
     config: CatalogConfig, out_dir: str | Path, with_statistics: bool = True
 ) -> pystac.Catalog:
+    if Path(out_dir).suffix:
+        # pystac would treat "name.ext" as the catalog file and write into its parent.
+        raise ValueError(f"Output folder name must not contain a dot: {out_dir}")
     api = StacApi(config.cmr_stac)
     catalog = pystac.Catalog(id=config.id, title=config.title, description=config.description)
     for cfg in config.collections:
