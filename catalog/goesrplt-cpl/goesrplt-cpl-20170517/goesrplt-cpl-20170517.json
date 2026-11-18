@@ -1,0 +1,335 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/pointcloud/v1.0.0/schema.json"
+  ],
+  "id": "goesrplt-cpl-20170517",
+  "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -97.86776067869421,
+            32.78678894042969
+          ],
+          [
+            -85.64764700504736,
+            32.78678894042969
+          ],
+          [
+            -85.64764700504736,
+            35.29146575927735
+          ],
+          [
+            -97.86776067869421,
+            35.29146575927735
+          ],
+          [
+            -97.86776067869421,
+            32.78678894042969
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -100.91690783833776,
+            33.269588470458984
+          ],
+          [
+            -97.86962568157345,
+            33.269588470458984
+          ],
+          [
+            -97.86962568157345,
+            35.36164855957031
+          ],
+          [
+            -100.91690783833776,
+            35.36164855957031
+          ],
+          [
+            -100.91690783833776,
+            33.269588470458984
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -100.90455805308918,
+            33.21290969848633
+          ],
+          [
+            -98.92829084041858,
+            33.21290969848633
+          ],
+          [
+            -98.92829084041858,
+            34.09036636352539
+          ],
+          [
+            -100.90455805308918,
+            34.09036636352539
+          ],
+          [
+            -100.90455805308918,
+            33.21290969848633
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -99.6323936063188,
+            33.94479751586914
+          ],
+          [
+            -98.15628091818999,
+            33.94479751586914
+          ],
+          [
+            -98.15628091818999,
+            34.45008087158203
+          ],
+          [
+            -99.6323936063188,
+            34.45008087158203
+          ],
+          [
+            -99.6323936063188,
+            33.94479751586914
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -98.15474859158614,
+            34.45097732543945
+          ],
+          [
+            -97.19128188438437,
+            34.45097732543945
+          ],
+          [
+            -97.19128188438437,
+            35.71119689941406
+          ],
+          [
+            -98.15474859158614,
+            35.71119689941406
+          ],
+          [
+            -98.15474859158614,
+            34.45097732543945
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -98.36151736615528,
+            35.184623718261726
+          ],
+          [
+            -97.17493333490519,
+            35.184623718261726
+          ],
+          [
+            -97.17493333490519,
+            35.98371887207031
+          ],
+          [
+            -98.36151736615528,
+            35.98371887207031
+          ],
+          [
+            -98.36151736615528,
+            35.184623718261726
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -98.82608773929798,
+            33.547882080078125
+          ],
+          [
+            -97.19873205196541,
+            33.547882080078125
+          ],
+          [
+            -97.19873205196541,
+            35.660823822021484
+          ],
+          [
+            -98.82608773929798,
+            35.660823822021484
+          ],
+          [
+            -98.82608773929798,
+            33.547882080078125
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -115.3766003830822,
+            33.59467315673828
+          ],
+          [
+            -98.82784938533653,
+            33.59467315673828
+          ],
+          [
+            -98.82784938533653,
+            35.07128143310547
+          ],
+          [
+            -115.3766003830822,
+            35.07128143310547
+          ],
+          [
+            -115.3766003830822,
+            33.59467315673828
+          ]
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -115.37877551917343,
+    32.78678894042969,
+    2500.2,
+    -85.64764700504736,
+    35.98371887207031,
+    15186.2
+  ],
+  "properties": {
+    "title": "GOES-R PLT CPL 2017-05-17",
+    "platform": "ER-2",
+    "instruments": [
+      "CPL"
+    ],
+    "fcx:campaign": "GOES-R PLT",
+    "fcx:color_property": null,
+    "fcx:color_unit": null,
+    "fcx:time_property": "time",
+    "fcx:epoch": "2017-05-17T02:28:33Z",
+    "start_datetime": "2017-05-17T02:28:33Z",
+    "end_datetime": "2017-05-17T09:10:53Z",
+    "pc:count": 375063,
+    "pc:type": "lidar",
+    "pc:encoding": "3d-tiles-pnts",
+    "pc:schemas": [
+      {
+        "name": "X",
+        "size": 2,
+        "type": "unsigned"
+      },
+      {
+        "name": "Y",
+        "size": 2,
+        "type": "unsigned"
+      },
+      {
+        "name": "Z",
+        "size": 2,
+        "type": "unsigned"
+      },
+      {
+        "name": "Red",
+        "size": 1,
+        "type": "unsigned"
+      },
+      {
+        "name": "Green",
+        "size": 1,
+        "type": "unsigned"
+      },
+      {
+        "name": "Blue",
+        "size": 1,
+        "type": "unsigned"
+      },
+      {
+        "name": "Alpha",
+        "size": 1,
+        "type": "unsigned"
+      },
+      {
+        "name": "time",
+        "size": 4,
+        "type": "floating"
+      },
+      {
+        "name": "location",
+        "size": 6,
+        "type": "signed"
+      }
+    ],
+    "datetime": null
+  },
+  "links": [
+    {
+      "rel": "derived_from",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/goesrpltcpl_1/items/goesrplt_CPL_ATB_L1B_17936_20170517.hdf5",
+      "type": "application/geo+json",
+      "title": "goesrplt_CPL_ATB_L1B_17936_20170517.hdf5"
+    },
+    {
+      "rel": "derived_from",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/goesrpltcpl_1/items/goesrplt_CPL_L2_V1-02_01kmPro_17936_20170517.hdf5",
+      "type": "application/geo+json",
+      "title": "goesrplt_CPL_L2_V1-02_01kmPro_17936_20170517.hdf5"
+    },
+    {
+      "rel": "derived_from",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/goesrpltcpl_1/items/goesrplt_CPL_L2_V1-02_01kmLay_17936_20170517.hdf5",
+      "type": "application/geo+json",
+      "title": "goesrplt_CPL_L2_V1-02_01kmLay_17936_20170517.hdf5"
+    },
+    {
+      "rel": "derived_from",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/goesrpltcpl_1/items/goesrplt_CPL_layers_17936_20170517.txt",
+      "type": "application/geo+json",
+      "title": "goesrplt_CPL_layers_17936_20170517.txt"
+    },
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "GOES-R PLT CPL 3D point clouds"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "GOES-R PLT CPL 3D point clouds"
+    }
+  ],
+  "assets": {
+    "tileset": {
+      "href": "https://ghrc-fcx-viz-output.s3.us-west-2.amazonaws.com/fieldcampaign/goesrplt/2017-05-17/cpl/cpl_atb/tileset.json",
+      "type": "application/json",
+      "title": "3D Tiles tileset (open in CesiumJS)",
+      "fcx:format": "3d-tiles",
+      "fcx:tile_count": 49,
+      "roles": [
+        "visual"
+      ]
+    }
+  },
+  "collection": "goesrplt-cpl"
+}

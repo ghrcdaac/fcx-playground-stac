@@ -1,0 +1,247 @@
+{
+  "type": "Feature",
+  "stac_version": "1.1.0",
+  "stac_extensions": [
+    "https://stac-extensions.github.io/pointcloud/v1.0.0/schema.json"
+  ],
+  "id": "olympex-crs-20151208",
+  "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -124.27560613708383,
+            46.61981476485346
+          ],
+          [
+            -123.83548240734655,
+            46.61981476485346
+          ],
+          [
+            -123.83548240734655,
+            46.758822774841555
+          ],
+          [
+            -124.27560613708383,
+            46.758822774841555
+          ],
+          [
+            -124.27560613708383,
+            46.61981476485346
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -125.86837893077411,
+            46.10977038858275
+          ],
+          [
+            -124.26814757051017,
+            46.10977038858275
+          ],
+          [
+            -124.26814757051017,
+            46.62567506716133
+          ],
+          [
+            -125.86837893077411,
+            46.62567506716133
+          ],
+          [
+            -125.86837893077411,
+            46.10977038858275
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -127.34177367815093,
+            45.90600193997918
+          ],
+          [
+            -125.9270775765012,
+            45.90600193997918
+          ],
+          [
+            -125.9270775765012,
+            46.36394904835561
+          ],
+          [
+            -127.34177367815093,
+            46.36394904835561
+          ],
+          [
+            -127.34177367815093,
+            45.90600193997918
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -125.93392142604957,
+            46.35845074607375
+          ],
+          [
+            -124.7703030782895,
+            46.35845074607375
+          ],
+          [
+            -124.7703030782895,
+            46.73552158448806
+          ],
+          [
+            -125.93392142604957,
+            46.73552158448806
+          ],
+          [
+            -125.93392142604957,
+            46.35845074607375
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -127.4223425896004,
+            45.61400110767738
+          ],
+          [
+            -125.86087938306544,
+            45.61400110767738
+          ],
+          [
+            -125.86087938306544,
+            46.115719483349835
+          ],
+          [
+            -127.4223425896004,
+            46.115719483349835
+          ],
+          [
+            -127.4223425896004,
+            45.61400110767738
+          ]
+        ]
+      ]
+    ]
+  },
+  "bbox": [
+    -127.4223403930664,
+    45.61400222778321,
+    0.0,
+    -123.83548736572267,
+    46.75882339477539,
+    19852.3
+  ],
+  "properties": {
+    "title": "OLYMPEX CRS 2015-12-08",
+    "platform": "ER-2",
+    "instruments": [
+      "CRS"
+    ],
+    "fcx:campaign": "OLYMPEX",
+    "fcx:color_property": "value",
+    "fcx:color_unit": "dBZ",
+    "fcx:time_property": "time",
+    "fcx:epoch": "2015-12-08T22:58:27Z",
+    "start_datetime": "2015-12-08T22:53:27Z",
+    "end_datetime": "2015-12-08T23:45:43Z",
+    "pc:count": 2303735,
+    "pc:type": "radar",
+    "pc:encoding": "3d-tiles-pnts",
+    "pc:schemas": [
+      {
+        "name": "X",
+        "size": 2,
+        "type": "unsigned"
+      },
+      {
+        "name": "Y",
+        "size": 2,
+        "type": "unsigned"
+      },
+      {
+        "name": "Z",
+        "size": 2,
+        "type": "unsigned"
+      },
+      {
+        "name": "value",
+        "size": 4,
+        "type": "floating"
+      },
+      {
+        "name": "time",
+        "size": 4,
+        "type": "floating"
+      },
+      {
+        "name": "location",
+        "size": 6,
+        "type": "signed"
+      }
+    ],
+    "pc:statistics": [
+      {
+        "name": "value",
+        "count": 2293749,
+        "minimum": -36.4676,
+        "maximum": 34.0294,
+        "average": 1.3358,
+        "stddev": 12.1122,
+        "variance": 146.7045
+      }
+    ],
+    "datetime": null
+  },
+  "links": [
+    {
+      "rel": "derived_from",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/gpmcrsolyx_1/items/olympex_CRS_20151208_215852-20151208_225937_2_v01a.nc",
+      "type": "application/geo+json",
+      "title": "olympex_CRS_20151208_215852-20151208_225937_2_v01a.nc"
+    },
+    {
+      "rel": "derived_from",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/gpmcrsolyx_1/items/olympex_CRS_20151208_225826-20151208_234029_2_v01a.nc",
+      "type": "application/geo+json",
+      "title": "olympex_CRS_20151208_225826-20151208_234029_2_v01a.nc"
+    },
+    {
+      "rel": "root",
+      "href": "../../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    },
+    {
+      "rel": "collection",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "OLYMPEX CRS 3D point clouds"
+    },
+    {
+      "rel": "parent",
+      "href": "../collection.json",
+      "type": "application/json",
+      "title": "OLYMPEX CRS 3D point clouds"
+    }
+  ],
+  "assets": {
+    "tileset": {
+      "href": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/crs/20151208/tileset.json",
+      "type": "application/json",
+      "title": "3D Tiles tileset (open in CesiumJS)",
+      "fcx:format": "3d-tiles",
+      "fcx:tile_count": 31,
+      "roles": [
+        "visual"
+      ]
+    }
+  },
+  "collection": "olympex-crs"
+}

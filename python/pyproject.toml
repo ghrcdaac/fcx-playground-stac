@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fcxstac"
+version = "0.1.0"
+description = "Build STAC catalogs for 3D Tiles point clouds from airborne field campaigns."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "pystac>=1.16",
+  "requests>=2.34",
+  "numpy>=2.5",
+]
+
+[project.optional-dependencies]
+convert = [
+  "xarray>=2026.9",
+  "h5netcdf>=1.8",
+  "earthaccess>=0.19",
+]
+dev = [
+  "pytest>=9.2",
+  "ruff>=0.17",
+  "stac-validator>=4.1",
+  "pystac-client>=0.9",
+]
+
+[project.scripts]
+fcxstac = "fcxstac.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fcxstac"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: test needs internet access (deselect with -m 'not network')"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

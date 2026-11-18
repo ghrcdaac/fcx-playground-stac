@@ -1,0 +1,78 @@
+{
+  "catalog": {
+    "id": "fcx-pointclouds",
+    "title": "FCX Field Campaign Point Clouds",
+    "description": "Visualization-ready 3D Tiles point clouds from airborne radar and lidar instruments flown during field campaigns. Each item links back to the archived source granule it was derived from."
+  },
+  "cmr_stac": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC",
+  "collections": [
+    {
+      "id": "olympex-crs",
+      "title": "OLYMPEX CRS 3D point clouds",
+      "description": "Radar reflectivity (dBZ) from the Cloud Radar System (CRS), a 94 GHz (W-band) Doppler radar flown on the ER-2 during the Olympic Mountains Experiment (OLYMPEX), Washington State, November to December 2015. Converted to 3D Tiles point clouds, one tileset per flight day.",
+      "campaign": "OLYMPEX",
+      "platform": "ER-2",
+      "instrument": "CRS",
+      "pc_type": "radar",
+      "color_property": "value",
+      "color_unit": "dBZ",
+      "valid_range": [-70, 80],
+      "time_property": "time",
+      "heights_in_radians": true,
+      "source_collection": "gpmcrsolyx_1",
+      "tileset_url": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/crs/{date:%Y%m%d}/tileset.json",
+      "dates": ["2015-11-10", "2015-11-18", "2015-11-23", "2015-11-24", "2015-12-01",
+                "2015-12-03", "2015-12-04", "2015-12-05", "2015-12-08", "2015-12-10"]
+    },
+    {
+      "id": "olympex-cpl",
+      "title": "OLYMPEX CPL 3D point clouds",
+      "description": "Attenuated backscatter from the Cloud Physics Lidar (CPL), a multi-wavelength backscatter lidar flown on the ER-2 during OLYMPEX, November to December 2015. Converted to 3D Tiles point clouds with colors baked into each point.",
+      "campaign": "OLYMPEX",
+      "platform": "ER-2",
+      "instrument": "CPL",
+      "pc_type": "lidar",
+      "color_property": null,
+      "color_unit": null,
+      "time_property": "time",
+      "heights_in_radians": true,
+      "source_collection": "gpmcplolyx_1",
+      "tileset_url": "https://ghrc-fcx-field-campaigns-szg.s3.amazonaws.com/Olympex/instrument-processed-data/cpl/{date:%Y%m%d}/tileset.json",
+      "dates": ["2015-11-10", "2015-11-18", "2015-11-23", "2015-11-24", "2015-12-01",
+                "2015-12-03", "2015-12-04", "2015-12-05", "2015-12-08", "2015-12-10"]
+    },
+    {
+      "id": "goesrplt-crs",
+      "title": "GOES-R PLT CRS 3D point clouds",
+      "description": "Radar reflectivity (dBZ) from the Cloud Radar System (CRS) flown on the ER-2 during the GOES-R Post Launch Test (PLT) field campaign, spring 2017, which collected reference observations under the new geostationary satellite's instruments. Converted to 3D Tiles point clouds.",
+      "campaign": "GOES-R PLT",
+      "platform": "ER-2",
+      "instrument": "CRS",
+      "pc_type": "radar",
+      "color_property": "value",
+      "color_unit": "dBZ",
+      "valid_range": [-70, 80],
+      "time_property": "time",
+      "heights_in_radians": true,
+      "source_collection": "goesrpltcrs_1",
+      "tileset_url": "https://ghrc-fcx-viz-output.s3.us-west-2.amazonaws.com/fieldcampaign/goesrplt/{date:%Y-%m-%d}/crs/tileset.json",
+      "dates": ["2017-05-17"]
+    },
+    {
+      "id": "goesrplt-cpl",
+      "title": "GOES-R PLT CPL 3D point clouds",
+      "description": "Attenuated backscatter from the Cloud Physics Lidar (CPL) flown on the ER-2 during the GOES-R Post Launch Test (PLT) field campaign, spring 2017. Converted to 3D Tiles point clouds with colors baked into each point.",
+      "campaign": "GOES-R PLT",
+      "platform": "ER-2",
+      "instrument": "CPL",
+      "pc_type": "lidar",
+      "color_property": null,
+      "color_unit": null,
+      "time_property": "time",
+      "heights_in_radians": true,
+      "source_collection": "goesrpltcpl_1",
+      "tileset_url": "https://ghrc-fcx-viz-output.s3.us-west-2.amazonaws.com/fieldcampaign/goesrplt/{date:%Y-%m-%d}/cpl/cpl_atb/tileset.json",
+      "dates": ["2017-05-17"]
+    }
+  ]
+}

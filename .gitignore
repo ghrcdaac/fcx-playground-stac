@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+web/dist/
+
+# Local data and secrets
+data/
+.env
+.env.*
+!.env.example
+.netrc
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local tool config
+.claude/
+
+# Notebook outputs
+notebooks/output/

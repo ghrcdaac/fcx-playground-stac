@@ -1,0 +1,73 @@
+{
+  "type": "Collection",
+  "id": "goesrplt-cpl",
+  "stac_version": "1.1.0",
+  "description": "Attenuated backscatter from the Cloud Physics Lidar (CPL) flown on the ER-2 during the GOES-R Post Launch Test (PLT) field campaign, spring 2017. Converted to 3D Tiles point clouds with colors baked into each point.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    },
+    {
+      "rel": "via",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/goesrpltcpl_1",
+      "type": "application/json",
+      "title": "Archived source collection (STAC API)"
+    },
+    {
+      "rel": "item",
+      "href": "./goesrplt-cpl-20170517/goesrplt-cpl-20170517.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    }
+  ],
+  "title": "GOES-R PLT CPL 3D point clouds",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -115.37877551917343,
+          32.78678894042969,
+          2500.2,
+          -85.64764700504736,
+          35.98371887207031,
+          15186.2
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2017-05-17T02:28:33Z",
+          "2017-05-17T09:10:53Z"
+        ]
+      ]
+    }
+  },
+  "license": "CC0-1.0",
+  "keywords": [
+    "GOES-R PLT",
+    "CPL",
+    "lidar",
+    "point cloud",
+    "3D Tiles"
+  ],
+  "summaries": {
+    "platform": [
+      "ER-2"
+    ],
+    "instruments": [
+      "CPL"
+    ],
+    "pc:type": [
+      "lidar"
+    ]
+  }
+}

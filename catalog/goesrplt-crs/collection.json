@@ -1,0 +1,73 @@
+{
+  "type": "Collection",
+  "id": "goesrplt-crs",
+  "stac_version": "1.1.0",
+  "description": "Radar reflectivity (dBZ) from the Cloud Radar System (CRS) flown on the ER-2 during the GOES-R Post Launch Test (PLT) field campaign, spring 2017, which collected reference observations under the new geostationary satellite's instruments. Converted to 3D Tiles point clouds.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    },
+    {
+      "rel": "via",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/goesrpltcrs_1",
+      "type": "application/json",
+      "title": "Archived source collection (STAC API)"
+    },
+    {
+      "rel": "item",
+      "href": "./goesrplt-crs-20170517/goesrplt-crs-20170517.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    }
+  ],
+  "title": "GOES-R PLT CRS 3D point clouds",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -102.42853546142578,
+          32.74687576293945,
+          0.0,
+          -85.4835205078125,
+          36.09174346923828,
+          18921.9
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2017-05-17T02:23:33Z",
+          "2017-05-17T07:40:23Z"
+        ]
+      ]
+    }
+  },
+  "license": "CC0-1.0",
+  "keywords": [
+    "GOES-R PLT",
+    "CRS",
+    "radar",
+    "point cloud",
+    "3D Tiles"
+  ],
+  "summaries": {
+    "platform": [
+      "ER-2"
+    ],
+    "instruments": [
+      "CRS"
+    ],
+    "pc:type": [
+      "radar"
+    ]
+  }
+}

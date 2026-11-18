@@ -1,0 +1,39 @@
+{
+  "type": "Catalog",
+  "id": "fcx-pointclouds",
+  "stac_version": "1.1.0",
+  "description": "Visualization-ready 3D Tiles point clouds from airborne radar and lidar instruments flown during field campaigns. Each item links back to the archived source granule it was derived from.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "./catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    },
+    {
+      "rel": "child",
+      "href": "./olympex-crs/collection.json",
+      "type": "application/json",
+      "title": "OLYMPEX CRS 3D point clouds"
+    },
+    {
+      "rel": "child",
+      "href": "./olympex-cpl/collection.json",
+      "type": "application/json",
+      "title": "OLYMPEX CPL 3D point clouds"
+    },
+    {
+      "rel": "child",
+      "href": "./goesrplt-crs/collection.json",
+      "type": "application/json",
+      "title": "GOES-R PLT CRS 3D point clouds"
+    },
+    {
+      "rel": "child",
+      "href": "./goesrplt-cpl/collection.json",
+      "type": "application/json",
+      "title": "GOES-R PLT CPL 3D point clouds"
+    }
+  ],
+  "title": "FCX Field Campaign Point Clouds"
+}

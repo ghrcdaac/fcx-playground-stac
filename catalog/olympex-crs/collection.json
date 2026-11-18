@@ -1,0 +1,118 @@
+{
+  "type": "Collection",
+  "id": "olympex-crs",
+  "stac_version": "1.1.0",
+  "description": "Radar reflectivity (dBZ) from the Cloud Radar System (CRS), a 94 GHz (W-band) Doppler radar flown on the ER-2 during the Olympic Mountains Experiment (OLYMPEX), Washington State, November to December 2015. Converted to 3D Tiles point clouds, one tileset per flight day.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    },
+    {
+      "rel": "via",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/gpmcrsolyx_1",
+      "type": "application/json",
+      "title": "Archived source collection (STAC API)"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151110/olympex-crs-20151110.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151118/olympex-crs-20151118.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151123/olympex-crs-20151123.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151124/olympex-crs-20151124.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151201/olympex-crs-20151201.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151203/olympex-crs-20151203.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151204/olympex-crs-20151204.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151205/olympex-crs-20151205.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151208/olympex-crs-20151208.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-crs-20151210/olympex-crs-20151210.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    }
+  ],
+  "title": "OLYMPEX CRS 3D point clouds",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -127.4223403930664,
+          34.17958068847656,
+          0.0,
+          -118.9394302368164,
+          48.540714263916016,
+          20539.4
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2015-11-10T17:53:28Z",
+          "2015-12-10T21:16:25Z"
+        ]
+      ]
+    }
+  },
+  "license": "CC0-1.0",
+  "keywords": [
+    "OLYMPEX",
+    "CRS",
+    "radar",
+    "point cloud",
+    "3D Tiles"
+  ],
+  "summaries": {
+    "platform": [
+      "ER-2"
+    ],
+    "instruments": [
+      "CRS"
+    ],
+    "pc:type": [
+      "radar"
+    ]
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "type": "Collection",
+  "id": "olympex-cpl",
+  "stac_version": "1.1.0",
+  "description": "Attenuated backscatter from the Cloud Physics Lidar (CPL), a multi-wavelength backscatter lidar flown on the ER-2 during OLYMPEX, November to December 2015. Converted to 3D Tiles point clouds with colors baked into each point.",
+  "links": [
+    {
+      "rel": "root",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    },
+    {
+      "rel": "via",
+      "href": "https://cmr.earthdata.nasa.gov/stac/GHRC_DAAC/collections/gpmcplolyx_1",
+      "type": "application/json",
+      "title": "Archived source collection (STAC API)"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151110/olympex-cpl-20151110.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151118/olympex-cpl-20151118.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151123/olympex-cpl-20151123.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151124/olympex-cpl-20151124.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151201/olympex-cpl-20151201.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151203/olympex-cpl-20151203.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151204/olympex-cpl-20151204.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151205/olympex-cpl-20151205.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151208/olympex-cpl-20151208.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "item",
+      "href": "./olympex-cpl-20151210/olympex-cpl-20151210.json",
+      "type": "application/geo+json"
+    },
+    {
+      "rel": "parent",
+      "href": "../catalog.json",
+      "type": "application/json",
+      "title": "FCX Field Campaign Point Clouds"
+    }
+  ],
+  "title": "OLYMPEX CPL 3D point clouds",
+  "extent": {
+    "spatial": {
+      "bbox": [
+        [
+          -130.04464721679688,
+          34.15752029418945,
+          15666.5,
+          -117.77446746826172,
+          49.63383102416993,
+          20166.3
+        ]
+      ]
+    },
+    "temporal": {
+      "interval": [
+        [
+          "2015-11-10T17:14:02Z",
+          "2015-12-10T21:16:25Z"
+        ]
+      ]
+    }
+  },
+  "license": "CC0-1.0",
+  "keywords": [
+    "OLYMPEX",
+    "CPL",
+    "lidar",
+    "point cloud",
+    "3D Tiles"
+  ],
+  "summaries": {
+    "platform": [
+      "ER-2"
+    ],
+    "instruments": [
+      "CPL"
+    ],
+    "pc:type": [
+      "lidar"
+    ]
+  }
+}
