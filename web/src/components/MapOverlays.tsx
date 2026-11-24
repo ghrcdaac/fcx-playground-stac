@@ -98,26 +98,3 @@ export function PlaybackBar(props: {
     </div>
   );
 }
-
-/** Raw STAC JSON in a side drawer, to connect what is on screen to the metadata. */
-export function MetadataDrawer({ value, onClose }: { value: unknown; onClose: () => void }) {
-  const { selfHref, ...json } = value as Record<string, unknown> & { selfHref?: string };
-  return (
-    <aside className="drawer" aria-label="STAC metadata">
-      <header>
-        <div>
-          <strong>STAC metadata</strong>
-          {selfHref && (
-            <a href={selfHref} target="_blank" rel="noreferrer">
-              {selfHref.split("/").slice(-2).join("/")}
-            </a>
-          )}
-        </div>
-        <button type="button" className="icon" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
-      </header>
-      <pre>{JSON.stringify(json, null, 2)}</pre>
-    </aside>
-  );
-}

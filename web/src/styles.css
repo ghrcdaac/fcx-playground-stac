@@ -671,6 +671,90 @@ a {
   background: var(--bg);
 }
 
+/* ---------- Added: hover links, search actions, metadata ---------- */
+
+button.brand {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+
+.row.hot,
+.rows li.hot .row {
+  background: #fff4e0;
+  box-shadow: inset 3px 0 0 #ff8a00;
+}
+
+.rows li.hot {
+  background: #fff4e0;
+}
+
+.hint {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rows .row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 12px;
+}
+
+.small-btn {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.drawer-sub {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.drawer-toggle {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.json .j-key {
+  color: var(--blue);
+}
+
+.json .j-str {
+  color: #0a7a4b;
+}
+
+.json .j-num {
+  color: #b54708;
+}
+
+.json .j-lit {
+  color: #7a2bb5;
+}
+
+.map-help {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--ink-2);
+  font-size: 12px;
+  pointer-events: none;
+}
+
 /* Cesium's credit line sits above our playback bar */
 .cesium-widget-credits {
   opacity: 0.8;

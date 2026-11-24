@@ -1,8 +1,11 @@
 // Everything that talks to CesiumJS lives here, so React components stay simple.
 
 import {
+  BoundingSphere,
   CallbackProperty,
+  Cartesian2,
   Cartesian3,
+  HeadingPitchRange,
   Cesium3DTileset,
   ClockRange,
   Color,
@@ -57,25 +60,80 @@ export function createViewer(container: HTMLElement, ionToken?: string): Viewer 
     requestRenderMode: true,
   });
   viewer.scene.globe.depthTestAgainstTerrain = false; // keep low points visible above terrain
+  // The haze Cesium adds near the ground washes out a flat street map; keep its colors crisp.
+  viewer.scene.globe.showGroundAtmosphere = false;
+  // With render-on-demand, keep drawing until the map tiles have arrived, or the globe stays
+  // blank until the mouse moves.
+  viewer.scene.globe.tileLoadProgressEvent.addEventListener(() => viewer.scene.requestRender());
+  viewer.scene.postRender.addEventListener((scene) => {
+    if (!scene.globe.tilesLoaded) scene.requestRender();
+  });
+  // Playback stops (and the button shows Play again) when the flight ends.
+  viewer.clock.onStop.addEventListener((clock) => {
+    clock.shouldAnimate = false;
+  });
   return viewer;
 }
 
-/** Draw item footprints and report clicks on them by item id. */
+/** The [west, south, east, north] that covers all the items' bboxes (2D or 3D). */
+export function unionBbox(items: Item[]): [number, number, number, number] | undefined {
+  const boxes = items.map((i) => i.bbox).filter((b): b is number[] => !!b && b.length >= 4);
+  if (!boxes.length) return undefined;
+  const flat = (b: number[]): number[] => (b.length === 6 ? [b[0]!, b[1]!, b[3]!, b[4]!] : b);
+  return boxes.map(flat).reduce<[number, number, number, number]>(
+    (acc, b) => [Math.min(acc[0], b[0]!), Math.min(acc[1], b[1]!), Math.max(acc[2], b[2]!), Math.max(acc[3], b[3]!)],
+    [Infinity, Infinity, -Infinity, -Infinity],
+  );
+}
+
+/** Fly so the whole area is in view, looking down at an angle (better for 3D curtains than straight down). */
+export function flyToArea(viewer: Viewer, bbox: [number, number, number, number], height = 0): Promise<boolean> {
+  const sphere = BoundingSphere.fromRectangle3D(Rectangle.fromDegrees(...bbox), undefined, height);
+  return new Promise((resolve) =>
+    viewer.camera.flyToBoundingSphere(sphere, {
+      offset: new HeadingPitchRange(0, CesiumMath.toRadians(-50), Math.max(sphere.radius * 2.6, 60_000)),
+      duration: 1.8,
+      complete: () => resolve(true),
+      cancel: () => resolve(false),
+    }),
+  );
+}
+
+const FILL = BLUE.withAlpha(0.1);
+const FILL_HOT = Color.fromCssColorString("#ffb000").withAlpha(0.35);
+const LINE_HOT = Color.fromCssColorString("#ff8a00");
+
+/** Draw item footprints; report clicks and hovers on them by item id. */
 export class FootprintLayer {
   private source = new GeoJsonDataSource("footprints");
   private handler: ScreenSpaceEventHandler;
+  private hovered?: string;
 
   constructor(
     private viewer: Viewer,
     onPick: (itemId: string) => void,
+    onHover: (itemId: string | undefined) => void,
   ) {
     void viewer.dataSources.add(this.source);
+    const idAt = (position: Cartesian2) => {
+      const picked = viewer.scene.pick(position);
+      const id = defined(picked) ? picked.id?.properties?.stacId?.getValue() : undefined;
+      return typeof id === "string" ? id : undefined;
+    };
     this.handler = new ScreenSpaceEventHandler(viewer.scene.canvas);
     this.handler.setInputAction((click: ScreenSpaceEventHandler.PositionedEvent) => {
-      const picked = viewer.scene.pick(click.position);
-      const id = defined(picked) ? picked.id?.properties?.stacId?.getValue() : undefined;
-      if (typeof id === "string") onPick(id);
+      const id = idAt(click.position);
+      if (id) onPick(id);
     }, ScreenSpaceEventType.LEFT_CLICK);
+    this.handler.setInputAction((move: ScreenSpaceEventHandler.MotionEvent) => {
+      if (!this.source.entities.values.length) return;
+      const id = idAt(move.endPosition);
+      if (id !== this.hovered) {
+        this.hovered = id;
+        viewer.canvas.style.cursor = id ? "pointer" : "";
+        onHover(id);
+      }
+    }, ScreenSpaceEventType.MOUSE_MOVE);
   }
 
   async show(items: Item[]): Promise<void> {
@@ -83,23 +141,23 @@ export class FootprintLayer {
       .filter((item) => item.geometry)
       .map((item) => ({ type: "Feature" as const, geometry: item.geometry, properties: { stacId: item.id } }));
     await this.source.load({ type: "FeatureCollection", features }, { clampToGround: false });
+    this.highlight(undefined);
+  }
+
+  /** Make one item's footprint stand out (a row hovered in the list, or the selected result). */
+  highlight(itemId: string | undefined): void {
     for (const entity of this.source.entities.values) {
-      if (entity.polygon) {
-        entity.polygon.material = new ColorMaterialProperty(BLUE.withAlpha(0.12));
-        entity.polygon.outlineColor = new ConstantProperty(BLUE);
-      }
+      if (!entity.polygon) continue;
+      const hot = itemId !== undefined && entity.properties?.stacId?.getValue() === itemId;
+      entity.polygon.material = new ColorMaterialProperty(hot ? FILL_HOT : FILL);
+      entity.polygon.outlineColor = new ConstantProperty(hot ? LINE_HOT : BLUE);
     }
     this.viewer.scene.requestRender();
   }
 
   flyTo(items: Item[]): void {
-    const boxes = items.map((i) => i.bbox).filter((b): b is number[] => !!b && b.length >= 4);
-    if (!boxes.length) return;
-    const flat = (b: number[]) => (b.length === 6 ? [b[0]!, b[1]!, b[3]!, b[4]!] : b);
-    const [w, s, e, n] = boxes.map(flat).reduce((acc, b) => [
-      Math.min(acc[0]!, b[0]!), Math.min(acc[1]!, b[1]!), Math.max(acc[2]!, b[2]!), Math.max(acc[3]!, b[3]!),
-    ]);
-    void this.viewer.camera.flyTo({ destination: Rectangle.fromDegrees(w!, s!, e!, n!), duration: 1.5 });
+    const bbox = unionBbox(items);
+    if (bbox) void flyToArea(this.viewer, bbox);
   }
 
   destroy(): void {
@@ -162,7 +220,13 @@ export class PointCloudLayer {
     this.removeTick = viewer.clock.onTick.addEventListener(() => this.syncTime());
   }
 
-  async load(url: string, span: TimeSpan | undefined, colorProperty: string | undefined, signal: AbortSignal) {
+  async load(
+    url: string,
+    span: TimeSpan | undefined,
+    colorProperty: string | undefined,
+    bbox: number[] | undefined,
+    signal: AbortSignal,
+  ) {
     this.clear();
     const tileset = await Cesium3DTileset.fromUrl(new PointCloudResource({ url }));
     if (signal.aborted || this.viewer.isDestroyed()) {
@@ -175,7 +239,19 @@ export class PointCloudLayer {
     this.epoch = span?.epoch ? JulianDate.fromDate(span.epoch) : undefined;
     if (span) setFlightClock(this.viewer, span);
     this.syncTime();
-    await this.viewer.flyTo(tileset, { duration: 2 });
+    // Frame the item's own bbox (its footprint and height range) rather than the tileset's
+    // bounding sphere, which sits low and off-center for long, thin flight curtains.
+    if (bbox && bbox.length >= 4) {
+      const area = (bbox.length === 6 ? [bbox[0], bbox[1], bbox[3], bbox[4]] : bbox) as [number, number, number, number];
+      await flyToArea(this.viewer, area, bbox.length === 6 ? bbox[5]! / 2 : 0);
+    } else {
+      await this.viewer.flyTo(tileset, { duration: 2 });
+    }
+  }
+
+  setVisible(show: boolean): void {
+    if (this.tileset) this.tileset.show = show;
+    this.viewer.scene.requestRender();
   }
 
   setAppearance(a: Appearance): void {
@@ -302,6 +378,12 @@ export class AircraftLayer {
 
   follow(on: boolean): void {
     this.viewer.trackedEntity = on ? this.entity : undefined;
+  }
+
+  setVisible(show: boolean): void {
+    if (this.source) this.source.show = show;
+    if (!show) this.follow(false);
+    this.viewer.scene.requestRender();
   }
 
   clear(): void {

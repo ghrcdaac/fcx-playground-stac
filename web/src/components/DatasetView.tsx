@@ -9,28 +9,40 @@ interface Props {
   items: Loaded<Item>[];
   loading: boolean;
   error?: string;
+  hoveredId?: string;
+  onHover: (itemId: string | undefined) => void;
   onBack: () => void;
   onSelect: (item: Loaded<Item>) => void;
   onShowMetadata: (value: unknown) => void;
 }
 
-/** Second level: the flights (STAC Items) in one dataset. */
-export function DatasetView({ collection, items, loading, error, onBack, onSelect, onShowMetadata }: Props) {
+/** Second level: the flights (STAC Items) in one dataset. Rows and map footprints highlight each other. */
+export function DatasetView(props: Props) {
+  const { collection, items } = props;
   return (
     <div className="view">
-      <BackButton label="All datasets" onClick={onBack} />
+      <BackButton label="All datasets" onClick={props.onBack} />
       <h2>{collection.title ?? collection.id}</h2>
       <p className="lead">{collection.description}</p>
 
-      <Notice loading={loading ? "Loading flights" : undefined} error={error && `Could not load flights: ${error}`} />
+      <Notice loading={props.loading ? "Loading flights" : undefined} error={props.error} />
+      {items.length > 0 && <p className="hint">Pick a flight, or click its outline on the map.</p>}
       <ul className="rows">
         {items.map((item) => (
           <li key={item.id}>
-            <button type="button" className="row" onClick={() => onSelect(item)}>
+            <button
+              type="button"
+              className={item.id === props.hoveredId ? "row hot" : "row"}
+              onClick={() => props.onSelect(item)}
+              onMouseEnter={() => props.onHover(item.id)}
+              onMouseLeave={() => props.onHover(undefined)}
+              onFocus={() => props.onHover(item.id)}
+              onBlur={() => props.onHover(undefined)}
+            >
               <span className="row-title">
                 {shortDate(startOf(item))}
                 {findFlightAssets(item).track && (
-                  <span className="pill" title="Aircraft track available">
+                  <span className="pill" title="This flight includes the aircraft's track, so you can replay it">
                     ER-2 track
                   </span>
                 )}
@@ -44,7 +56,7 @@ export function DatasetView({ collection, items, loading, error, onBack, onSelec
       </ul>
 
       <footer className="view-footer">
-        <button type="button" className="text" onClick={() => onShowMetadata(collection)}>
+        <button type="button" className="text" onClick={() => props.onShowMetadata(collection)}>
           View metadata
         </button>
       </footer>

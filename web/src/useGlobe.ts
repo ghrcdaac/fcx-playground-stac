@@ -12,24 +12,37 @@ export interface Globe {
 }
 
 /** Creates the Cesium viewer once and tears it down on unmount. */
-export function useGlobe(onPickFootprint: (itemId: string) => void) {
+export function useGlobe(
+  onPickFootprint: (itemId: string) => void,
+  onHoverFootprint: (itemId: string | undefined) => void,
+) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [globe, setGlobe] = useState<Globe>();
   const pickRef = useRef(onPickFootprint);
+  const hoverRef = useRef(onHoverFootprint);
 
   useEffect(() => {
     pickRef.current = onPickFootprint;
-  }, [onPickFootprint]);
+    hoverRef.current = onHoverFootprint;
+  }, [onPickFootprint, onHoverFootprint]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
     const viewer = createViewer(container, config.ionToken);
-    const footprints = new FootprintLayer(viewer, (id) => pickRef.current(id));
+    const footprints = new FootprintLayer(
+      viewer,
+      (id) => pickRef.current(id),
+      (id) => hoverRef.current(id),
+    );
     const cloud = new PointCloudLayer(viewer);
     const aircraft = new AircraftLayer(viewer);
+    // Render-on-demand does not redraw when the page layout resizes the map; ask for a frame.
+    const resized = new ResizeObserver(() => viewer.scene.requestRender());
+    resized.observe(container);
     setGlobe({ viewer, footprints, cloud, aircraft });
     return () => {
+      resized.disconnect();
       aircraft.clear();
       cloud.destroy();
       footprints.destroy();

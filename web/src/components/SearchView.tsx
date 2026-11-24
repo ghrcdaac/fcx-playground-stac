@@ -6,6 +6,13 @@ import { findTilesetAsset } from "../stac/pointcloud";
 import type { Item } from "../stac/types";
 import { Notice } from "./ui";
 
+/** A catalog flight that was made from an archive file (found through its derived_from link). */
+export interface VizMatch {
+  collectionId: string;
+  itemId: string;
+  title: string;
+}
+
 interface Props {
   apiRoot: string;
   defaultCollection?: string;
@@ -13,8 +20,17 @@ interface Props {
   getViewBbox: () => [number, number, number, number] | undefined;
   results: Item[];
   onResults: (items: Item[]) => void;
+  selectedId?: string;
+  hoveredId?: string;
+  onHover: (id: string | undefined) => void;
+  onSelect: (item: Item) => void;
+  vizIndex?: Map<string, VizMatch>;
+  onOpenIn3D: (match: VizMatch) => void;
   onShowMetadata: (value: unknown) => void;
 }
+
+const EXAMPLE = { collection: "goesrpltcrs_1", from: "2017-05-17", to: "2017-05-17" };
+const selfHref = (item: Item) => item.links.find((l) => l.rel === "self")?.href;
 
 /** Search a STAC API by collection, time, and the area on screen. */
 export function SearchView(props: Props) {
@@ -22,16 +38,27 @@ export function SearchView(props: Props) {
   const [collection, setCollection] = useState(props.defaultCollection ?? "");
   const [from, setFrom] = useState(props.defaultDates?.[0] ?? "");
   const [to, setTo] = useState(props.defaultDates?.[1] ?? "");
-  const [inView, setInView] = useState(true);
+  const [inView, setInView] = useState(!!props.defaultCollection);
   const [state, setState] = useState<{ loading?: boolean; error?: string; matched?: number; url?: string }>({});
+
+  const useExample = () => {
+    setCollection(EXAMPLE.collection);
+    setFrom(EXAMPLE.from);
+    setTo(EXAMPLE.to);
+    setInView(false);
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (from && to && from > to) {
+      setState({ error: "The From date is after the To date." });
+      return;
+    }
     setState({ loading: true });
     try {
       const datetime = from || to ? `${from ? `${from}T00:00:00Z` : ".."}/${to ? `${to}T23:59:59Z` : ".."}` : undefined;
       const page = await searchItems(api, {
-        collections: collection ? collection.split(",").map((c) => c.trim()) : undefined,
+        collections: collection ? collection.split(",").map((c) => c.trim()).filter(Boolean) : undefined,
         bbox: inView ? props.getViewBbox() : undefined,
         datetime,
         limit: 50,
@@ -40,7 +67,7 @@ export function SearchView(props: Props) {
       setState({ matched: page.numberMatched, url: page.selfHref });
     } catch (err) {
       props.onResults([]);
-      setState({ error: `Search failed: ${(err as Error).message}` });
+      setState({ error: `Search failed: ${(err as Error).message}. Archive APIs are sometimes busy; try again.` });
     }
   };
 
@@ -54,11 +81,11 @@ export function SearchView(props: Props) {
       <form className="form" onSubmit={submit}>
         <label>
           <span>API address</span>
-          <input type="url" value={api} onChange={(e) => setApi(e.target.value)} />
+          <input type="url" value={api} onChange={(e) => setApi(e.target.value)} required />
         </label>
         <label>
           <span>Collection</span>
-          <input value={collection} onChange={(e) => setCollection(e.target.value)} placeholder="goesrpltcrs_1" />
+          <input value={collection} onChange={(e) => setCollection(e.target.value)} placeholder="Any collection" />
         </label>
         <div className="form-row">
           <label>
@@ -74,43 +101,76 @@ export function SearchView(props: Props) {
           <input type="checkbox" checked={inView} onChange={(e) => setInView(e.target.checked)} />
           <span>Only the area on screen</span>
         </label>
-        <button type="submit" className="primary" disabled={state.loading}>
-          {state.loading ? "Searching…" : "Search"}
-        </button>
+        <div className="form-actions">
+          <button type="submit" className="primary" disabled={state.loading}>
+            {state.loading ? "Searching…" : "Search"}
+          </button>
+          {!collection && !from && (
+            <button type="button" className="text" onClick={useExample}>
+              Try an example
+            </button>
+          )}
+        </div>
       </form>
 
-      <Notice
-        loading={state.loading ? "Archive APIs can take 10 to 30 seconds" : undefined}
-        error={state.error}
-      />
+      <Notice loading={state.loading ? "Archive APIs can take 10 to 30 seconds" : undefined} error={state.error} />
 
-      {state.url && (
+      {state.url && !state.loading && (
         <>
           <div className="request">
-            <span className="request-label">Request</span>
+            <span className="request-label">Request sent</span>
             <code>{decodeURIComponent(state.url)}</code>
           </div>
           <h3 className="results-title">
             {props.results.length} {props.results.length === 1 ? "result" : "results"}
             {state.matched !== undefined && state.matched > props.results.length && ` of ${state.matched}`}
           </h3>
+          {props.results.length === 0 && (
+            <p className="muted">Nothing matched. Try a wider date range, or untick “Only the area on screen”.</p>
+          )}
           <ul className="rows">
-            {props.results.map((item) => (
-              <li key={item.id}>
-                <button type="button" className="row" onClick={() => props.onShowMetadata(item)}>
-                  <span className="row-title wrap">{item.id}</span>
-                  <span className="row-meta">
-                    {shortDate(startOf(item))}, {clock(startOf(item))} UTC
-                    <span className="pill">{findTilesetAsset(item) ? "Ready for 3D" : "Archive file"}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
+            {props.results.map((item) => {
+              const href = selfHref(item);
+              const match = href ? props.vizIndex?.get(href) : undefined;
+              const hot = item.id === props.hoveredId || item.id === props.selectedId;
+              return (
+                <li key={item.id} className={hot ? "hot" : undefined}>
+                  <button
+                    type="button"
+                    className="row"
+                    onClick={() => props.onSelect(item)}
+                    onMouseEnter={() => props.onHover(item.id)}
+                    onMouseLeave={() => props.onHover(undefined)}
+                  >
+                    <span className="row-title wrap">{item.id}</span>
+                    <span className="row-meta">
+                      {shortDate(startOf(item))}, {clock(startOf(item))} UTC
+                      <span className="pill">{findTilesetAsset(item) ? "Ready for 3D" : "Archive file"}</span>
+                    </span>
+                  </button>
+                  <div className="row-actions">
+                    {match && (
+                      <button
+                        type="button"
+                        className="secondary small-btn"
+                        onClick={() => props.onOpenIn3D(match)}
+                        title={`Open "${match.title}", the 3D point cloud made from this file`}
+                      >
+                        Open in 3D
+                      </button>
+                    )}
+                    <button type="button" className="text" onClick={() => props.onShowMetadata(item)}>
+                      Metadata
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
-          {props.results.length > 0 && !props.results.some((i) => findTilesetAsset(i)) && (
+          {props.results.length > 0 && (
             <p className="muted small">
-              These are raw instrument files. They need downloading and converting before a 3D viewer can draw them,
-              which is why the visualization catalog links back to them.
+              These are raw instrument files. A 3D viewer can&apos;t draw them directly; “Open in 3D” appears when our
+              catalog has a point cloud made from the file (its <code>derived_from</code> link).
             </p>
           )}
         </>
