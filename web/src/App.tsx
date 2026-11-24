@@ -44,7 +44,8 @@ export function App() {
   const [resultId, setResultId] = useState<string>();
   const [hoveredId, setHoveredId] = useState<string>();
   const [metadata, setMetadata] = useState<unknown>();
-  const [following, setFollowing] = useState(false);
+  // Follow is per flight, so a newly opened flight (by click, link or Back) never shows it ticked.
+  const [followedItemId, setFollowedItemId] = useState<string>();
 
   // Search defaults come from the open dataset and flight.
   const searchKey = `${route.collectionId ?? ""}/${route.itemId ?? ""}`;
@@ -153,8 +154,9 @@ export function App() {
     return index;
   });
 
+  const following = !!item && followedItemId === item.id;
   const follow = (on: boolean) => {
-    setFollowing(on);
+    setFollowedItemId(on ? item?.id : undefined);
     globe?.aircraft.follow(on);
   };
   const sourceCollection = collection && linksByRel(collection, "via")[0]?.href.split("/").pop();
