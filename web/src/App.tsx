@@ -211,6 +211,8 @@ export function App() {
               range={range}
               appearance={appearance}
               onAppearance={(a) => setLook({ itemId: item.id, appearance: a })}
+              customized={look.itemId === item.id}
+              onResetAppearance={() => setLook({})}
               loading={tileset.loading ? "Loading point cloud" : aircraft.loading ? "Loading aircraft track" : undefined}
               error={
                 !tilesetAsset

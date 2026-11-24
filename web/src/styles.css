@@ -299,25 +299,90 @@ input[type="range"] {
   accent-color: var(--blue);
 }
 
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+/* Two-handle range: one drawn track, two invisible inputs that only show their handles. */
 .dual {
   position: relative;
   height: 20px;
 }
 
+.dual-track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 6px;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: #dfe3ea;
+}
+
+.dual-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--blue);
+}
+
 .dual input {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
+  background: transparent;
   pointer-events: none;
-  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.dual input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: transparent;
+}
+
+.dual input::-moz-range-track {
+  background: transparent;
 }
 
 .dual input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  cursor: pointer;
   pointer-events: auto;
 }
 
 .dual input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  cursor: pointer;
   pointer-events: auto;
+}
+
+.dual input:focus-visible {
+  outline: none;
+}
+
+.dual input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .files {

@@ -13,6 +13,8 @@ interface Props {
   range?: ColorRange;
   appearance: Appearance;
   onAppearance: (a: Appearance) => void;
+  customized: boolean;
+  onResetAppearance: () => void;
   loading?: string;
   error?: string;
   onBack: () => void;
@@ -45,7 +47,14 @@ export function FlightView(props: Props) {
       </div>
 
       <section className="group">
-        <h3>Display</h3>
+        <div className="group-head">
+          <h3>Display</h3>
+          {props.customized && (
+            <button type="button" className="text" onClick={props.onResetAppearance}>
+              Reset
+            </button>
+          )}
+        </div>
         {range && appearance.color ? (
           <>
             <RangeSlider
@@ -131,6 +140,7 @@ function RangeSlider(props: {
   onChange: (low: number, high: number) => void;
 }) {
   const step = (props.max - props.min) / 200;
+  const pct = (v: number) => ((v - props.min) / (props.max - props.min || 1)) * 100;
   return (
     <div className="control">
       <span className="control-label">
@@ -139,10 +149,16 @@ function RangeSlider(props: {
           {props.low.toFixed(0)} to {props.high.toFixed(0)} {props.unit}
         </span>
       </span>
+      {/* One shared track; the fill spans only the chosen range. Two transparent inputs carry the handles. */}
       <div className="dual">
+        <div className="dual-track" aria-hidden="true">
+          <div className="dual-fill" style={{ left: `${pct(props.low)}%`, right: `${100 - pct(props.high)}%` }} />
+        </div>
         <input
           type="range"
           aria-label="Color range minimum"
+          // When the handles meet on the right half, the left handle must be on top to be draggable.
+          style={{ zIndex: pct(props.low) > 50 ? 2 : 1 }}
           min={props.min}
           max={props.max}
           step={step}
