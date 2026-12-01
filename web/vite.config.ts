@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 
@@ -12,13 +13,20 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 const cesiumBuild = "node_modules/cesium/Build/Cesium";
 const catalogDir = resolve(import.meta.dirname, "../catalog");
 
-/** Dev only: serve ../catalog at /catalog so a rebuilt catalog shows up on reload. */
+// The folder the app is served from, like "homepage" in our Create React App projects:
+// package.json "homepage" ("/fcx-playground-stac/"), or BASE_PATH to override it
+// for a one-off build (BASE_PATH=/ for the bucket root).
+const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, "package.json"), "utf8")) as { homepage?: string };
+const withSlashes = (p: string) => `/${p.replace(/^\/+|\/+$/g, "")}/`.replace("//", "/");
+const base = withSlashes(process.env.BASE_PATH ?? pkg.homepage ?? "/");
+
+/** Dev only: serve ../catalog at <base>catalog so a rebuilt catalog shows up on reload. */
 function serveCatalog(): Plugin {
   return {
     name: "serve-catalog",
     apply: "serve",
     configureServer(server) {
-      server.middlewares.use("/catalog", async (req, res, next) => {
+      server.middlewares.use(`${base}catalog`, async (req, res, next) => {
         const path = resolve(catalogDir, `.${decodeURIComponent(req.url?.split("?")[0] ?? "/")}`);
         if (!path.startsWith(catalogDir + sep) || !path.endsWith(".json")) return next();
         try {
@@ -35,7 +43,7 @@ function serveCatalog(): Plugin {
 }
 
 export default defineConfig({
-  base: "./", // relative paths: the build works from any folder or static host
+  base, // every script, style, Cesium file and the catalog load from this folder
   plugins: [
     react(),
     serveCatalog(),

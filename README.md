@@ -59,7 +59,23 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. A Cesium ion token is **optional**. Without one the globe uses OpenStreetMap imagery. With one (in `web/.env.local`, see `.env.example`) you also get global terrain and satellite imagery.
+Open http://localhost:5173/fcx-playground-stac/. A Cesium ion token is **optional**. Without one the globe uses OpenStreetMap imagery. With one (in `web/.env.local`, see `.env.example`) you also get global terrain and satellite imagery.
+
+### Deploy (S3 static website)
+
+No backend is needed: the build is static files, and the browser reads the point clouds, flight tracks and the archive's STAC API directly.
+
+The app's folder is set by `"homepage"` in `web/package.json` (`/fcx-playground-stac/`), as in our other web apps. Every script, Cesium file and the catalog load from that folder. To deploy somewhere else, change `homepage`, or set `BASE_PATH` for one build (`BASE_PATH=/ npm run build` for a bucket root).
+
+```bash
+cd web
+npm ci
+npm run build
+aws s3 sync dist/ s3://<bucket>/fcx-playground-stac/ --delete
+aws s3 cp dist/index.html s3://<bucket>/fcx-playground-stac/index.html --cache-control no-cache
+```
+
+Links such as `/fcx-playground-stac/#/olympex-crs/olympex-crs-20151203` keep the route after the `#`, so S3 needs no redirect rules.
 
 ### Catalog builder
 

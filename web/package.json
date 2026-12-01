@@ -1,7 +1,8 @@
 {
-  "name": "fcx-stac-pointcloud-viewer",
+  "name": "fcx-playground-stac",
   "version": "0.1.0",
   "private": true,
+  "homepage": "/fcx-playground-stac/",
   "type": "module",
   "scripts": {
     "dev": "vite",
