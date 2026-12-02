@@ -111,3 +111,7 @@ jupyter lab notebooks/
 - The original FCX tiler stored heights multiplied by π/180. `fcxstac` corrects for this (`heights_in_radians` in `datasets.json`).
 - The original FCX tiler also gives every point its own `BATCH_ID` (0, 1, 2, …). That makes CesiumJS style each point on the CPU and hides the point properties from GPU shaders. The viewer drops these redundant IDs as tiles download (`web/src/viewer/pnts.ts`), which is what makes coloring and flight replay smooth. Fixing it in the tiler would remove the need.
 - The viewer draws a frame only when something changes (Cesium's request render mode), and colors and replay run in a GPU shader, so moving sliders or playing a flight does not recompile anything.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
