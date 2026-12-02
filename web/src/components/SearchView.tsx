@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { clock, shortDate } from "../format";
-import { searchItems, startOf } from "../stac/client";
+import { endOf, searchItems, startOf } from "../stac/client";
 import { findTilesetAsset } from "../stac/pointcloud";
 import type { Item } from "../stac/types";
 import { Notice } from "./ui";
@@ -30,6 +30,23 @@ interface Props {
 }
 
 const EXAMPLE = { collection: "goesrpltcrs_1", from: "2017-05-17", to: "2017-05-17" };
+
+const spanMs = (item: Item) => new Date(endOf(item) || startOf(item)).getTime() - new Date(startOf(item)).getTime();
+
+/** Files covering just the searched days come before long records that merely overlap them. */
+export function sortBySpan(items: Item[]): Item[] {
+  return [...items].sort((a, b) => spanMs(a) - spanMs(b));
+}
+
+/** "Dec 3, 2015, 14:28 to 14:58 UTC" for a file within one day; "Jan 1, 1978 to Dec 31, 2026" otherwise. */
+export function timeSpanLabel(item: Item): string {
+  const start = startOf(item);
+  const end = endOf(item);
+  if (!start) return "No date";
+  if (!end || end === start) return `${shortDate(start)}, ${clock(start)} UTC`;
+  if (shortDate(start) === shortDate(end)) return `${shortDate(start)}, ${clock(start)} to ${clock(end)} UTC`;
+  return `${shortDate(start)} to ${shortDate(end)}`;
+}
 const selfHref = (item: Item) => item.links.find((l) => l.rel === "self")?.href;
 
 /** Search a STAC API by collection, time, and the area on screen. */
@@ -128,8 +145,14 @@ export function SearchView(props: Props) {
           {props.results.length === 0 && (
             <p className="muted">Nothing matched. Try a wider date range, or untick “Only the area on screen”.</p>
           )}
+          {props.results.length > 0 && (
+            <p className="hint">
+              Every file whose time span overlaps your dates, shortest spans first. Long records, such as a
+              1978–2026 climate series, match too.
+            </p>
+          )}
           <ul className="rows">
-            {props.results.map((item) => {
+            {sortBySpan(props.results).map((item) => {
               const href = selfHref(item);
               const match = href ? props.vizIndex?.get(href) : undefined;
               const hot = item.id === props.hoveredId || item.id === props.selectedId;
@@ -144,9 +167,10 @@ export function SearchView(props: Props) {
                   >
                     <span className="row-title wrap">{item.id}</span>
                     <span className="row-meta">
-                      {shortDate(startOf(item))}, {clock(startOf(item))} UTC
+                      {timeSpanLabel(item)}
                       <span className="pill">{findTilesetAsset(item) ? "Ready for 3D" : "Archive file"}</span>
                     </span>
+                    {item.collection && <span className="row-meta">Collection {item.collection}</span>}
                   </button>
                   <div className="row-actions">
                     {match && (

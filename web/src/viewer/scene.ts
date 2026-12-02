@@ -33,6 +33,7 @@ import {
 } from "cesium";
 
 import type { ColorRange, TimeSpan } from "../stac/pointcloud";
+import { footprintShape, type FootprintShape } from "./footprint";
 import { PointCloudResource } from "./pnts";
 import type { Item } from "../stac/types";
 
@@ -100,6 +101,7 @@ export function flyToArea(viewer: Viewer, bbox: [number, number, number, number]
 }
 
 const FILL = BLUE.withAlpha(0.1);
+const FILL_WIDE = BLUE.withAlpha(0); // outline only until hovered
 const FILL_HOT = Color.fromCssColorString("#ffb000").withAlpha(0.35);
 const LINE_HOT = Color.fromCssColorString("#ff8a00");
 
@@ -137,20 +139,43 @@ export class FootprintLayer {
   }
 
   async show(items: Item[]): Promise<void> {
-    const features = items
-      .filter((item) => item.geometry)
-      .map((item) => ({ type: "Feature" as const, geometry: item.geometry, properties: { stacId: item.id } }));
+    // Footprints near a pole or spanning most of the globe would crash Cesium's outline
+    // drawing, so those become rectangles (see footprint.ts); the rest load as GeoJSON.
+    const features: GeoJSON.Feature[] = [];
+    const rectangles: { id: string; shape: Extract<FootprintShape, { kind: "rectangle" }> }[] = [];
+    for (const item of items) {
+      const shape = item.geometry ? footprintShape(item.geometry) : undefined;
+      if (shape?.kind === "geojson") {
+        features.push({ type: "Feature", geometry: shape.geometry, properties: { stacId: item.id } });
+      } else if (shape?.kind === "rectangle") {
+        rectangles.push({ id: item.id, shape });
+      }
+    }
     await this.source.load({ type: "FeatureCollection", features }, { clampToGround: false });
+    for (const { id, shape } of rectangles) {
+      this.source.entities.add({
+        rectangle: {
+          coordinates: Rectangle.fromDegrees(shape.west, shape.south, shape.east, shape.north),
+          material: FILL_WIDE,
+          outline: true,
+          outlineColor: BLUE,
+          height: 0,
+        },
+        properties: { stacId: id },
+      });
+    }
     this.highlight(undefined);
   }
 
   /** Make one item's footprint stand out (a row hovered in the list, or the selected result). */
   highlight(itemId: string | undefined): void {
     for (const entity of this.source.entities.values) {
-      if (!entity.polygon) continue;
+      const area = entity.polygon ?? entity.rectangle;
+      if (!area) continue;
       const hot = itemId !== undefined && entity.properties?.stacId?.getValue() === itemId;
-      entity.polygon.material = new ColorMaterialProperty(hot ? FILL_HOT : FILL);
-      entity.polygon.outlineColor = new ConstantProperty(hot ? LINE_HOT : BLUE);
+      // Large rectangles (global records) often stack many deep, so at rest they show only an outline.
+      area.material = new ColorMaterialProperty(hot ? FILL_HOT : entity.rectangle ? FILL_WIDE : FILL);
+      area.outlineColor = new ConstantProperty(hot ? LINE_HOT : BLUE);
     }
     this.viewer.scene.requestRender();
   }
